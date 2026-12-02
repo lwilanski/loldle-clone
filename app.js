@@ -10,12 +10,12 @@
     { key: 'regions', type: 'multi' },
     { key: 'year', type: 'number' },
   ];
-  const STATS_KEY = 'riftguess.stats.v1';
   const GAME_KEY = 'riftguess.game.v1';
+  const ICON_BASE = 'https://ddragon.leagueoflegends.com/cdn/16.23.1/img/champion/';
 
   const $ = (id) => document.getElementById(id);
   const input = $('guess'), submit = $('submit'), suggest = $('suggest'), board = $('board');
-  const statusEl = $('status'), winEl = $('win'), statsEl = $('stats');
+  const statusEl = $('status'), winEl = $('win');
 
   let champs = [], byName = new Map();
   let answer = null, guesses = [], over = false, activeIdx = 0, matches = [];
@@ -23,18 +23,26 @@
   // ---------- storage (best effort) ----------
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
-  let stats = load(STATS_KEY, { played: 0, wins: 0, totalGuesses: 0, streak: 0, best: 0 });
 
   // ---------- helpers ----------
   const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
   const hue = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   const initials = (n) => n.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || n[0];
-  const badge = (c) => {
+  const fallbackBadge = (c) => {
     const b = document.createElement('span');
     b.className = 'badge';
     b.textContent = initials(c.name);
     b.style.background = `hsl(${hue(c.name)} 45% 38%)`;
     return b;
+  };
+  const badge = (c) => {
+    const img = document.createElement('img');
+    img.className = 'badge';
+    img.src = `${ICON_BASE}${c.id}.png`;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.addEventListener('error', () => img.replaceWith(fallbackBadge(c)), { once: true });
+    return img;
   };
 
   function compare(col, g, a) {
@@ -79,17 +87,6 @@
     });
     // newest guess on top, right under the header
     board.insertBefore(row, board.children[1] || null);
-  }
-
-  function renderStats() {
-    const avg = stats.wins ? (stats.totalGuesses / stats.wins).toFixed(1) : '–';
-    const items = [['Gry', stats.played], ['Wygrane', stats.wins], ['Śr. prób', avg], ['Seria', `${stats.streak}`]];
-    statsEl.replaceChildren(...items.map(([l, v]) => {
-      const d = document.createElement('div');
-      const b = document.createElement('b'); b.textContent = v;
-      const s = document.createElement('small'); s.textContent = l;
-      d.append(b, s); return d;
-    }));
   }
 
   function setStatus() {
@@ -137,14 +134,7 @@
 
   function finish(won) {
     over = true;
-    stats.played++;
-    if (won) {
-      stats.wins++; stats.totalGuesses += guesses.length;
-      stats.streak++; stats.best = Math.max(stats.best, stats.streak);
-    } else {
-      stats.streak = 0;
-    }
-    save(STATS_KEY, stats); renderStats(); persist();
+    persist();
     showEnd(won);
   }
 
@@ -205,8 +195,7 @@
   });
 
   $('newgame').addEventListener('click', () => {
-    if (!over && guesses.length && !confirm('Porzucić tę grę? Liczy się jako przegrana.')) return;
-    if (!over && guesses.length) { stats.played++; stats.streak = 0; save(STATS_KEY, stats); renderStats(); }
+    if (!over && guesses.length && !confirm('Porzucić tę grę?')) return;
     newGame();
   });
   $('giveup').addEventListener('click', () => { if (!over) finish(false); });
@@ -220,7 +209,6 @@
     .then((data) => {
       champs = data;
       byName = new Map(champs.map((c) => [norm(c.name), c]));
-      renderStats();
       const saved = load(GAME_KEY, null);
       const savedAnswer = saved && champs.find((c) => c.name === saved.answer);
       if (savedAnswer && !saved.over) {

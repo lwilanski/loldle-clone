@@ -8,6 +8,7 @@ uni = {re.sub(r"[’']", "'", c['name']): c.get('associated-faction-slug') for c
 REG = {'bandle-city':'Bandle City','bilgewater':'Bilgewater','demacia':'Demacia','freljord':'Freljord','ionia':'Ionia','ixtal':'Ixtal',
        'mount-targon':'Targon','noxus':'Noxus','piltover':'Piltover','shadow-isles':'Shadow Isles','shurima':'Shurima','unaffiliated':'Runeterra','void':'Void','zaun':'Zaun'}
 RES = {'None':'Manaless','Health':'Health costs','Crimson Rush':'Health costs','Blood Well':'Blood Well'}
+POS = {'Middle':'Mid','Bottom':'Bot'}
 BOTH_RANGES = {'Jayce','Nidalee','Elise','Gnar','Kayle'}
 traits = {}
 for line in open(ROOT/'tools/traits.tsv'):
@@ -21,7 +22,7 @@ for v in dd.values():
     out.append(dict(
         id=v['id'], name=n,
         gender=t[1],
-        positions=w['cpos'],
+        positions=[POS.get(x, x) for x in w['cpos']],
         species=[s.strip() for s in t[2].split(',')],
         resource=RES.get(w['res'], w['res']),
         range=['Melee','Ranged'] if n in BOTH_RANGES else [w['range']],
