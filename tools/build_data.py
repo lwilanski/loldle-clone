@@ -31,7 +31,11 @@ for v in dd.values():
     ))
 out.sort(key=lambda c: c['name'])
 (ROOT/'data').mkdir(exist_ok=True)
-json.dump(out, open(ROOT/'data/champions.json','w'), ensure_ascii=False, separators=(',',':'))
+def fmt(c):
+    # one field per line, lists kept on a single line
+    rows = [f'    "{k}": {json.dumps(v, ensure_ascii=False)}' for k, v in c.items()]
+    return '  {\n' + ',\n'.join(rows) + '\n  }'
+(ROOT/'data/champions.json').write_text('[\n' + ',\n'.join(fmt(c) for c in out) + '\n]\n', encoding='utf-8')
 print(len(out), 'champions')
 for k in ['gender','resource']: print(k, sorted({c[k] for c in out}))
 for k in ['positions','species','range','regions']: print(k, sorted({x for c in out for x in c[k]}))
