@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rift Guess</title>
-  <meta name="description" content="Zgadnij championa League of Legends po jego cechach. Bez limitu gier.">
+  <meta name="description" content="Guess the League of Legends champion from its traits. Unlimited games.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -14,27 +14,26 @@
   <main class="wrap">
     <header class="top">
       <h1>Rift<span>Guess</span></h1>
-      <p class="tag">Zgadnij championa. Graj ile chcesz.</p>
     </header>
 
     <section class="panel play">
-      <div class="status" id="status">Wpisz nazwę championa, żeby zacząć.</div>
+      <div class="status" id="status">Type a champion name to start.</div>
       <form class="search" id="search" autocomplete="off">
-        <input id="guess" type="text" placeholder="Wpisz championa…" aria-label="Champion" aria-autocomplete="list" aria-controls="suggest" disabled>
-        <button type="submit" id="submit" disabled>Zgadnij</button>
+        <input id="guess" type="text" placeholder="Type a champion…" aria-label="Champion" aria-autocomplete="list" aria-controls="suggest" disabled>
+        <button type="submit" id="submit" disabled>Guess</button>
         <ul id="suggest" class="suggest" role="listbox" hidden></ul>
       </form>
       <div class="actions">
-        <button type="button" class="ghost" id="giveup">Poddaj się</button>
-        <button type="button" class="ghost" id="newgame">Nowa gra</button>
-        <button type="button" class="ghost" id="legendBtn" aria-expanded="false">Legenda</button>
+        <button type="button" class="ghost" id="giveup">Give up</button>
+        <button type="button" class="ghost" id="newgame">New game</button>
+        <button type="button" class="ghost" id="legendBtn" aria-expanded="false">Legend</button>
       </div>
       <div class="legend" id="legend" hidden>
-        <span><i class="tile ok"></i>Trafione</span>
-        <span><i class="tile part"></i>Częściowo</span>
-        <span><i class="tile bad"></i>Pudło</span>
-        <span><i class="tile bad">▲</i>Później</span>
-        <span><i class="tile bad">▼</i>Wcześniej</span>
+        <span><i class="tile ok"></i>Correct</span>
+        <span><i class="tile part"></i>Partial</span>
+        <span><i class="tile bad"></i>Incorrect</span>
+        <span><i class="tile bad">▲</i>Later</span>
+        <span><i class="tile bad">▼</i>Earlier</span>
       </div>
     </section>
 
@@ -43,15 +42,12 @@
     <section class="board-wrap">
       <div class="board" id="board">
         <div class="row head">
-          <div>Champion</div><div>Płeć</div><div>Pozycje</div><div>Gatunek</div>
-          <div>Zasób</div><div>Zasięg</div><div>Regiony</div><div>Rok</div>
+          <div>Champion</div><div>Gender</div><div>Positions</div><div>Species</div>
+          <div>Resource</div><div>Range</div><div>Regions</div><div>Year</div>
         </div>
       </div>
     </section>
 
-    <footer>
-      Projekt fanowski, niezwiązany z Riot Games. League of Legends jest znakiem towarowym Riot Games, Inc.
-    </footer>
   </main>
   <script src="app.js"></script>
 </body>

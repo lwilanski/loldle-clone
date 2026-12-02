@@ -75,7 +75,7 @@
       if (!animate) cell.style.animation = 'none';
       if (r.arrow) {
         const ar = document.createElement('span');
-        ar.className = 'arrow'; ar.textContent = r.arrow; ar.setAttribute('aria-label', r.arrow === '▲' ? 'później' : 'wcześniej');
+        ar.className = 'arrow'; ar.textContent = r.arrow; ar.setAttribute('aria-label', r.arrow === '▲' ? 'later' : 'earlier');
         cell.append(ar);
       }
       const v = document.createElement('span');
@@ -92,24 +92,24 @@
   function setStatus() {
     if (over) return;
     statusEl.textContent = guesses.length
-      ? `Próby: ${guesses.length}. Szukaj dalej!`
-      : 'Wpisz nazwę championa, żeby zacząć.';
+      ? `Guesses: ${guesses.length}. Keep going!`
+      : 'Type a champion name to start.';
   }
 
   function showEnd(won) {
     winEl.hidden = false;
     winEl.className = 'win panel' + (won ? '' : ' lost');
     const h = document.createElement('h2');
-    h.textContent = won ? `Brawo! To ${answer.name}` : `Odpowiedź: ${answer.name}`;
+    h.textContent = won ? `You got it! It's ${answer.name}` : `The answer was ${answer.name}`;
     const p = document.createElement('p');
     p.textContent = won
-      ? `Zgadłeś w ${guesses.length} ${guesses.length === 1 ? 'próbie' : 'próbach'}.`
-      : `Poddałeś się po ${guesses.length} ${guesses.length === 1 ? 'próbie' : 'próbach'}.`;
+      ? `Solved in ${guesses.length} ${guesses.length === 1 ? 'guess' : 'guesses'}.`
+      : `You gave up after ${guesses.length} ${guesses.length === 1 ? 'guess' : 'guesses'}.`;
     const btn = document.createElement('button');
-    btn.textContent = 'Zagraj jeszcze raz';
+    btn.textContent = 'Play again';
     btn.addEventListener('click', newGame);
     winEl.replaceChildren(h, p, btn);
-    statusEl.textContent = won ? 'Wygrana!' : 'Koniec gry.';
+    statusEl.textContent = won ? 'You win!' : 'Game over.';
     input.disabled = submit.disabled = true;
     $('giveup').disabled = true;
     hideSuggest();
@@ -195,7 +195,7 @@
   });
 
   $('newgame').addEventListener('click', () => {
-    if (!over && guesses.length && !confirm('Porzucić tę grę?')) return;
+    if (!over && guesses.length && !confirm('Abandon this game?')) return;
     newGame();
   });
   $('giveup').addEventListener('click', () => { if (!over) finish(false); });
@@ -222,5 +222,5 @@
         newGame();
       }
     })
-    .catch(() => { statusEl.textContent = 'Nie udało się wczytać listy championów.'; });
+    .catch(() => { statusEl.textContent = 'Could not load the champion list.'; });
 })();
