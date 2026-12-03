@@ -1,6 +1,10 @@
-"""Build data/champions.json from Data Dragon, the LoL wiki and Universe, plus tools/traits.tsv.
-Usage: python3 tools/build_data.py <champion.json> <wiki.json> <universe-search.json>"""
-import json, sys, re, pathlib
+"""Build data/champions.json from Data Dragon, the LoL wiki, Universe and op.gg, plus tools/traits.tsv.
+Usage: python3 tools/build_data.py <champion.json> <wiki.json> <universe-search.json>
+
+Positions come from op.gg's current-patch ranked stats (all tiers, all regions): a champion gets every
+position that holds at least POSITION_MIN of its games, or its single most played position if none does.
+Re-run after a patch to refresh them."""
+import json, sys, re, pathlib, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 dd = json.load(open(sys.argv[1]))['data']
 wiki = json.load(open(sys.argv[2]))
@@ -8,7 +12,22 @@ uni = {re.sub(r"[’']", "'", c['name']): c.get('associated-faction-slug') for c
 REG = {'bandle-city':'Bandle City','bilgewater':'Bilgewater','demacia':'Demacia','freljord':'Freljord','ionia':'Ionia','ixtal':'Ixtal',
        'mount-targon':'Targon','noxus':'Noxus','piltover':'Piltover','shadow-isles':'Shadow Isles','shurima':'Shurima','unaffiliated':'Runeterra','void':'Void','zaun':'Zaun'}
 RES = {'None':'Manaless','Health':'Health costs','Crimson Rush':'Health costs','Blood Well':'Blood Well'}
-POS = {'Middle':'Mid','Bottom':'Bot'}
+POSITION_MIN = 0.25
+OPGG_URL = 'https://lol-api-champion.op.gg/api/global/champions/ranked?tier=all'
+OPGG_POS = {'TOP':'Top','JUNGLE':'Jungle','MID':'Mid','ADC':'Bot','SUPPORT':'Support'}
+POS_ORDER = list(OPGG_POS.values())
+
+def fetch_positions():
+    req = urllib.request.Request(OPGG_URL, headers={'User-Agent': 'Mozilla/5.0'})
+    d = json.load(urllib.request.urlopen(req, timeout=60))
+    print('op.gg patch', d['meta']['version'], '-', d['meta']['match_count'], 'matches')
+    res = {}
+    for c in d['data']:
+        rates = {OPGG_POS[p['name']]: p['stats']['role_rate'] for p in c['positions']}
+        picked = [p for p in POS_ORDER if rates.get(p, 0) >= POSITION_MIN] or [max(rates, key=rates.get)]
+        res[str(c['id'])] = picked
+    return res
+positions = fetch_positions()
 BOTH_RANGES = {'Jayce','Nidalee','Elise','Gnar','Kayle'}
 traits = {}
 for line in open(ROOT/'tools/traits.tsv'):
@@ -22,7 +41,7 @@ for v in dd.values():
     out.append(dict(
         id=v['id'], name=n,
         gender=t[1],
-        positions=[POS.get(x, x) for x in w['cpos']],
+        positions=positions[v['key']],
         species=[s.strip() for s in t[2].split(',')],
         resource=RES.get(w['res'], w['res']),
         range=['Melee','Ranged'] if n in BOTH_RANGES else [w['range']],
