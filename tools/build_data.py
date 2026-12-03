@@ -15,7 +15,6 @@ RES = {'None':'Manaless','Health':'Health costs','Crimson Rush':'Health costs','
 POSITION_MIN = 0.25
 OPGG_URL = 'https://lol-api-champion.op.gg/api/global/champions/ranked?tier=all'
 OPGG_POS = {'TOP':'Top','JUNGLE':'Jungle','MID':'Mid','ADC':'Bot','SUPPORT':'Support'}
-POS_ORDER = list(OPGG_POS.values())
 
 def fetch_positions():
     req = urllib.request.Request(OPGG_URL, headers={'User-Agent': 'Mozilla/5.0'})
@@ -24,7 +23,8 @@ def fetch_positions():
     res = {}
     for c in d['data']:
         rates = {OPGG_POS[p['name']]: p['stats']['role_rate'] for p in c['positions']}
-        picked = [p for p in POS_ORDER if rates.get(p, 0) >= POSITION_MIN] or [max(rates, key=rates.get)]
+        # most played position first
+        picked = sorted((p for p in rates if rates[p] >= POSITION_MIN), key=rates.get, reverse=True) or [max(rates, key=rates.get)]
         res[str(c['id'])] = picked
     return res
 positions = fetch_positions()
