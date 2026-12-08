@@ -170,7 +170,7 @@
     "gender": "Female",
     "positions": ["Jungle"],
     "species": ["Void-Being"],
-    "resource": "Manaless",
+    "resource": "None",
     "range": ["Melee"],
     "regions": ["Void"],
     "year": 2022
@@ -423,7 +423,7 @@
     "gender": "Male",
     "positions": ["Top"],
     "species": ["Human"],
-    "resource": "Manaless",
+    "resource": "None",
     "range": ["Melee"],
     "regions": ["Demacia"],
     "year": 2010
@@ -676,7 +676,7 @@
     "gender": "Female",
     "positions": ["Mid"],
     "species": ["Human"],
-    "resource": "Manaless",
+    "resource": "None",
     "range": ["Melee"],
     "regions": ["Noxus"],
     "year": 2009
@@ -1226,7 +1226,7 @@
     "gender": "Female",
     "positions": ["Top"],
     "species": ["Human"],
-    "resource": "Manaless",
+    "resource": "None",
     "range": ["Melee"],
     "regions": ["Noxus"],
     "year": 2011
@@ -1666,7 +1666,7 @@
     "gender": "Male",
     "positions": ["Jungle"],
     "species": ["Undead"],
-    "resource": "Manaless",
+    "resource": "None",
     "range": ["Melee"],
     "regions": ["Shadow Isles"],
     "year": 2021

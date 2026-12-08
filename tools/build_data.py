@@ -11,7 +11,7 @@ wiki = json.load(open(sys.argv[2]))
 uni = {re.sub(r"[’']", "'", c['name']): c.get('associated-faction-slug') for c in json.load(open(sys.argv[3]))['champions']}
 REG = {'bandle-city':'Bandle City','bilgewater':'Bilgewater','demacia':'Demacia','freljord':'Freljord','ionia':'Ionia','ixtal':'Ixtal',
        'mount-targon':'Targon','noxus':'Noxus','piltover':'Piltover','shadow-isles':'Shadow Isles','shurima':'Shurima','unaffiliated':'Runeterra','void':'Void','zaun':'Zaun'}
-RES = {'None':'Manaless','Health':'Health costs','Crimson Rush':'Health costs','Blood Well':'Blood Well'}
+RES = {'Health':'Health costs','Crimson Rush':'Health costs','Blood Well':'Blood Well'}
 POSITION_MIN = 0.25
 OPGG_URL = 'https://lol-api-champion.op.gg/api/global/champions/ranked?tier=all'
 OPGG_POS = {'TOP':'Top','JUNGLE':'Jungle','MID':'Mid','ADC':'Bot','SUPPORT':'Support'}
