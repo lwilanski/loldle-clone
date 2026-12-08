@@ -187,6 +187,12 @@
     if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = (activeIdx + 1) % matches.length; highlight(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx = (activeIdx - 1 + matches.length) % matches.length; highlight(); }
     else if (e.key === 'Escape') hideSuggest();
+    else if (e.key === 'Tab' && !e.shiftKey && matches[activeIdx]) {
+      // fill the highlighted champion; Enter then submits it as an exact name
+      e.preventDefault();
+      input.value = matches[activeIdx].name;
+      hideSuggest();
+    }
   });
   $('search').addEventListener('submit', (e) => {
     e.preventDefault();
